@@ -10,9 +10,9 @@ and an index of skills. Procedures, background, and troubleshooting live in
 ## What this is
 
 Declarative, Kubernetes-shaped orchestrator for sandboxed agent tasks on
-[Agent Substrate](https://github.com/agent-substrate/substrate). Four
-primitives — `Task`, `Workspace`, `Model`, `Gateway` (`ax.io/v1alpha1`) — and a
-`kubectl`-like CLI. `DESIGN.md` explains why; read it before touching the
+[Agent Substrate](https://github.com/agent-substrate/substrate). Five
+primitives — `Task`, `Workspace`, `Model`, `Gateway`, `Agent`
+(`ax.io/v1alpha1`) — and a `kubectl`-like CLI. `DESIGN.md` explains why; read it before touching the
 task manager or server.
 
 ## Layout
@@ -23,7 +23,7 @@ cmd/ax                 CLI (apply/get/describe/ssh/suspend/resume/promote/delete
 cmd/ax-server          Control plane: gRPC API; provisions, suspends, resumes and deletes task actors directly
 cmd/ax-runner          PID 1 inside the sandbox; materializes the Workspace, runs the agent
 deploy/                Canonical postgres.yaml + ax-server.yaml manifests and //go:embed renderers
-internal/apivalidation Manifest admission validation (common, task, workspace, model, gateway); zz_generated.validation.go holds the rules declared as +k8s: tags in the .proto files (generator settings in doc.go); server-side only
+internal/apivalidation Manifest admission validation (common, task, workspace, model, gateway, agent); zz_generated.validation.go holds the rules declared as +k8s: tags in the .proto files (generator settings in doc.go); server-side only
 internal/controller    TaskManager + WorkspaceManager: Substrate side of task lifecycle and workspace snapshot tags; task_test.go is the test template
 internal/install/      Self-contained local cluster (Kind), Substrate bootstrap, and AX installer/uninstaller
 internal/resources     Kubernetes CPU/memory resource quantity parsing
@@ -68,7 +68,7 @@ location is where to look. How-to lives in the skills.
 **A. Correctness**
 - `pkg/apis/v1alpha1/*.proto` are the source of truth: `ax.proto` is the `AX`
   service, and the messages are in `common.proto`, `task.proto`,
-  `workspace.proto`, `model.proto`, and `gateway.proto`. `*.pb.go` and
+  `workspace.proto`, `model.proto`, `gateway.proto`, and `agent.proto`. `*.pb.go` and
   `internal/apivalidation/zz_generated.validation.go` are
   generated (`DO NOT EDIT` headers); run `make generate` after editing a
   `.proto`. Imports are repo-root-relative, except Agent Substrate's
@@ -93,7 +93,7 @@ location is where to look. How-to lives in the skills.
   version (`hack/setup-e2e-kind.sh`).
 
 **C. API surface**
-- A `Task`/`Workspace`/`Model`/`Gateway` field is defined in that kind's
+- A `Task`/`Workspace`/`Model`/`Gateway`/`Agent` field is defined in that kind's
   `.proto` file (shared messages in `common.proto`), mapped in `types.go`,
   validated by `+k8s:` tags in its `.proto` comment or in
   `internal/apivalidation`, and documented in `docs/manifests.md`.
