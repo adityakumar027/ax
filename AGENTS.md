@@ -117,6 +117,7 @@ location is where to look. How-to lives in the skills.
 | Area | Skill | When to load |
 |---|---|---|
 | Substrate | `/substrate` | Touching `internal/substrate`, `internal/install`, `internal/guest`, `internal/metadata`; bumping Substrate; any `ate-system` address; triaging E2E |
+| Interactions | `/interactions` | Changing `agent_service.proto`, or implementing or calling `AgentService` (the Gemini Interactions API subset it supports) |
 
 Conventions: one directory per skill, `skills/<name>/SKILL.md`, frontmatter
 `name` + `description` (one sentence what, one sentence when — it is routing
