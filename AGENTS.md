@@ -24,6 +24,7 @@ cmd/ax-server          Control plane: gRPC API; provisions, suspends, resumes an
 cmd/ax-runner          PID 1 inside the sandbox; materializes the Workspace, runs the agent
 deploy/                Canonical postgres.yaml + ax-server.yaml manifests and //go:embed renderers
 internal/apivalidation Manifest admission validation (common, task, workspace, model, gateway, agent); zz_generated.validation.go holds the rules declared as +k8s: tags in the .proto files (generator settings in doc.go); server-side only
+internal/defaultagent  Built-in agent: serves InteractionsService on the Gemini Interactions API (stateless, in-memory interactions); codec.go maps the protos to the API's flat "type" JSON
 internal/controller    TaskManager + WorkspaceManager: Substrate side of task lifecycle and workspace snapshot tags; task_test.go is the test template
 internal/install/      Self-contained local cluster (Kind), Substrate bootstrap, and AX installer/uninstaller
 internal/resources     Kubernetes CPU/memory resource quantity parsing
