@@ -69,7 +69,7 @@ location is where to look. How-to lives in the skills.
 - `pkg/apis/v1alpha1/*.proto` are the source of truth: `ax.proto` is the `AX`
   service, and the messages are in `common.proto`, `task.proto`,
   `workspace.proto`, `model.proto`, `gateway.proto`, and `agent.proto`;
-  `agent_service.proto` is the `AgentService` for interacting with an Agent. `*.pb.go` and
+  `interactions_service.proto` is the `InteractionsService` for interacting with an Agent. `*.pb.go` and
   `internal/apivalidation/zz_generated.validation.go` are
   generated (`DO NOT EDIT` headers); run `make generate` after editing a
   `.proto`. Imports are repo-root-relative, except Agent Substrate's
@@ -117,7 +117,7 @@ location is where to look. How-to lives in the skills.
 | Area | Skill | When to load |
 |---|---|---|
 | Substrate | `/substrate` | Touching `internal/substrate`, `internal/install`, `internal/guest`, `internal/metadata`; bumping Substrate; any `ate-system` address; triaging E2E |
-| Interactions | `/interactions` | Changing `agent_service.proto`, or implementing or calling `AgentService` (the Gemini Interactions API subset it supports) |
+| Interactions | `/interactions` | Changing `interactions_service.proto`, or implementing or calling `InteractionsService` (the Gemini Interactions API subset it supports) |
 
 Conventions: one directory per skill, `skills/<name>/SKILL.md`, frontmatter
 `name` + `description` (one sentence what, one sentence when — it is routing
