@@ -68,7 +68,8 @@ location is where to look. How-to lives in the skills.
 **A. Correctness**
 - `pkg/apis/v1alpha1/*.proto` are the source of truth: `ax.proto` is the `AX`
   service, and the messages are in `common.proto`, `task.proto`,
-  `workspace.proto`, `model.proto`, `gateway.proto`, and `agent.proto`. `*.pb.go` and
+  `workspace.proto`, `model.proto`, `gateway.proto`, and `agent.proto`;
+  `agent_service.proto` is the `AgentService` for interacting with an Agent. `*.pb.go` and
   `internal/apivalidation/zz_generated.validation.go` are
   generated (`DO NOT EDIT` headers); run `make generate` after editing a
   `.proto`. Imports are repo-root-relative, except Agent Substrate's
