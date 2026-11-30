@@ -827,6 +827,48 @@ func TestServer_SuspendTask_RunningTaskWithoutGatewayRules(t *testing.T) {
 	}
 }
 
+// A suspend or resume fails with FailedPrecondition when the task's actor no
+// longer exists on Substrate, instead of recreating an empty actor under the
+// task's name.
+func TestServer_SuspendResumeTask_ActorGone(t *testing.T) {
+	ctx := context.Background()
+	mem := memory.NewStore()
+	sub := substratetest.NewServer(t)
+	srv := server.NewServer(mem, newTestTaskManager(sub))
+
+	if _, err := srv.CreateTask(ctx, &v1alpha1.CreateTaskRequest{Task: &v1alpha1.Task{
+		Metadata: &v1alpha1.ObjectMeta{Name: "task"},
+		Spec:     &v1alpha1.TaskSpec{Profile: &v1alpha1.Profile{Image: "alpine"}},
+	}}); err != nil {
+		t.Fatalf("CreateTask: %v", err)
+	}
+	// The actor is removed outside AX, so the task's record outlives it.
+	if err := sub.Client().DeleteActor(ctx, "default", "task"); err != nil {
+		t.Fatalf("DeleteActor: %v", err)
+	}
+
+	for _, tc := range []struct {
+		name string
+		call func() error
+	}{
+		{"suspend", func() error { _, err := srv.SuspendTask(ctx, &v1alpha1.SuspendTaskRequest{Name: "task"}); return err }},
+		{"resume", func() error { _, err := srv.ResumeTask(ctx, &v1alpha1.ResumeTaskRequest{Name: "task"}); return err }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			err := tc.call()
+			if status.Code(err) != codes.FailedPrecondition {
+				t.Fatalf("error = %v, want FailedPrecondition", err)
+			}
+			if msg := status.Convert(err).Message(); !strings.Contains(msg, `task "task" in atespace "default" has no actor on Substrate`) {
+				t.Errorf("error = %v, want it to explain that the actor is gone", err)
+			}
+			if _, ok := sub.Actor("default", "task"); ok {
+				t.Errorf("%s recreated the task's actor", tc.name)
+			}
+		})
+	}
+}
+
 // A resume or suspend fails while the store cannot read the task's Workspace
 // or Gateway, and does not start the task's actor. A Workspace that no longer
 // exists is not an error.

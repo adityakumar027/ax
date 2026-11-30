@@ -313,6 +313,9 @@ func (s *Server) SuspendTask(ctx context.Context, req *v1alpha1.SuspendTaskReque
 	if task.Status == nil {
 		task.Status = &v1alpha1.TaskStatus{}
 	}
+	if err := s.requireActor(ctx, atespace, req.Name); err != nil {
+		return nil, err
+	}
 	ws, err := s.fetchWorkspace(ctx, atespace, task)
 	if err != nil {
 		return nil, err
@@ -347,6 +350,9 @@ func (s *Server) ResumeTask(ctx context.Context, req *v1alpha1.ResumeTaskRequest
 
 	if task.Status == nil {
 		task.Status = &v1alpha1.TaskStatus{}
+	}
+	if err := s.requireActor(ctx, atespace, req.Name); err != nil {
+		return nil, err
 	}
 
 	ws, err := s.fetchWorkspace(ctx, atespace, task)
@@ -388,6 +394,22 @@ func (s *Server) clearStoredTaskState(ctx context.Context, task *v1alpha1.Task) 
 	}
 	if err := s.updateTask(ctx, atespace, taskName, task.Status); err != nil {
 		return status.Errorf(codes.Internal, "updating task status: %v", err)
+	}
+	return nil
+}
+
+// requireActor returns a FailedPrecondition status when the task's actor no
+// longer exists on Substrate. A task is stored only once its actor exists, so
+// a missing actor was removed outside AX. Suspending or resuming such a task
+// would create an empty actor under the task's name and report success,
+// silently dropping the task's state; replacing what a task runs on is a
+// separate, explicit step.
+func (s *Server) requireActor(ctx context.Context, atespace, name string) error {
+	if _, err := s.substrate.GetActor(ctx, atespace, name); err != nil {
+		if status.Code(err) == codes.NotFound {
+			return status.Errorf(codes.FailedPrecondition, "task %q in atespace %q has no actor on Substrate; delete the task and create it again", name, atespace)
+		}
+		return substrateError(err, "checking the task's actor")
 	}
 	return nil
 }

@@ -163,6 +163,12 @@ func TestRunPromote(t *testing.T) {
 	if err := source.store.SaveTask(t.Context(), task); err != nil {
 		t.Fatal(err)
 	}
+	// A task is stored only once its actor exists: the stored task keeps its
+	// actor, as CreateTask would have left it.
+	source.sub.SetActor(&ateapipb.Actor{
+		Metadata: &ateapipb.ResourceMetadata{Atespace: "dev", Name: "demo"},
+		Status:   &ateapipb.ActorStatus{State: ateapipb.ActorState_ACTOR_STATE_SUSPENDED},
+	})
 	if _, err := source.srv.ResumeTask(t.Context(), &v1alpha1.ResumeTaskRequest{Atespace: "dev", Name: "demo"}); err != nil {
 		t.Fatal(err)
 	}
